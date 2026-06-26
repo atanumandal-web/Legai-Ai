@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Court Judgments - Legal AI Assistant</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #003366;
+            --secondary-color: #336699;
+            --accent-color: #6699cc;
+            --light-color: #f0f4f8;
+            --dark-color: #1a2a3a;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-color);
+        }
+        .navbar {
+            background-color: var(--primary-color);
+        }
+        .judgment-container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+        .loading {
+            display: none;
+        }
+        .judgment-card {
+            border-left: 4px solid var(--accent-color);
+            margin-bottom: 20px;
+            background-color: white;
+            border-radius: 0 8px 8px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .judgment-card .card-header {
+            background-color: rgba(102,153,204,0.1);
+            border-bottom: 1px solid rgba(102,153,204,0.3);
+        }
+        .judgment-citation {
+            font-style: italic;
+            color: #555;
+        }
+        .filter-group {
+            background-color: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .date-range-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-scale"></i> Legal AI Assistant
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/"><i class="bi bi-house"></i> Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/knowledge-search"><i class="bi bi-search"></i> Knowledge Search</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/document-comparison"><i class="bi bi-file-diff"></i> Document Comparison</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/clause-validation"><i class="bi bi-check-circle"></i> Clause Validation</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/court-judgments"><i class="bi bi-journal-text"></i> Court Judgments</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <h1><i class="bi bi-journal-text"></i> Court Judgments</h1>
+        <p class="lead">Search and retrieve relevant court judgments from legal databases and public websites.</p>
+        
+        <div class="row mt-4">
+            <div class="col-md-4">
+                <div class="filter-group">
+                    <h5 class="mb-3">Search Filters</h5>
+                    <form method="POST" id="judgmentSearchForm">
+                        <div class="mb-3">
+                            <label for="court" class="form-label">Court:</label>
+                            <select class="form-select" id="court" name="court">
+                                <option value="all">All Courts</option>
+                                <option value="supreme">Supreme Court</option>
+                                <option value="appeals">Court of Appeals</option>
+                                <option value="district">District Court</option>
+                                <option value="state">State Courts</option>
+                                <option value="high_court_bombay">High Court of Bombay</option>
+                                <option value="high_court_delhi">High Court of Delhi</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="case_type" class="form-label">Case Type:</label>
+                            <select class="form-select" id="case_type" name="case_type">
+                                <option value="all">All Case Types</option>
+                                <option value="civil">Civil</option>
+                                <option value="criminal">Criminal</option>
+                                <option value="corporate">Corporate Law</option>
+                                <option value="constitutional">Constitutional</option>
+                                <option value="administrative">Administrative</option>
+                                <option value="intellectual">Intellectual Property</option>
+                                <option value="tax">Tax</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="keywords" class="form-label">Keywords:</label>
+                            <input type="text" class="form-control" id="keywords" name="keywords" placeholder="Enter search terms">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="date_range" class="form-label">Date Range:</label>
+                            <div class="date-range-container">
+                                <input type="date" class="form-control" id="date_from" name="date_from">
+                                <span>to</span>
+                                <input type="date" class="form-control" id="date_to" name="date_to">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-search"></i> Search Judgments
+                            </button>
+                        </div>
+                        
+                        <div id="loading" class="loading mt-3">
+                            <div class="d-flex align-items-center">
+                                <div class="spinner-border text-primary me-2" role="status"></div>
+                                <span>Searching court judgments...</span>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="filter-group">
+                    <h5 class="mb-3">Saved Searches</h5>
+                    <ul class="list-group">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Arbitration cases (2020-2023)
+                            <button class="btn btn-sm btn-outline-primary">Run</button>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Intellectual property - Delhi HC
+                            <button class="btn btn-sm btn-outline-primary">Run</button>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Corporate tax precedents
+                            <button class="btn btn-sm btn-outline-primary">Run</button>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="col-md-8">
+                {% if judgment_result %}
+                <div class="judgment-container mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="mb-0">Search Results</h4>
+                        <div>
+                            <button class="btn btn-outline-secondary btn-sm">
+                                <i class="bi bi-funnel"></i> Filter
+                            </button>
+                            <button class="btn btn-outline-primary btn-sm ms-2">
+                                <i class="bi bi-download"></i> Export All
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="judgment-text mb-4">
+                        {{ judgment_result | safe }}
+                    </div>
+                    
+                    <div class="judgment-results">
+                        <!-- Sample judgment cards - these would be dynamically generated from the API response -->
+                        <div class="judgment-card">
+                            <div class="card-header p-3">
+                                <h5 class="mb-1">ABC Corporation v. XYZ Ltd.</h5>
+                                <div class="judgment-citation">Supreme Court of India, 2022 SCC 123</div>
+                            </div>
+                            <div class="card-body">
+                                <p>Landmark judgment regarding intellectual property rights in software development contracts, establishing the principle that...</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="badge bg-info">Intellectual Property</span>
+                                    <div>
+                                        <button class="btn btn-sm btn-outline-primary me-2">
+                                            <i class="bi bi-file-text"></i> View Full
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-secondary">
+                                            <i class="bi bi-bookmark"></i> Save
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="judgment-card">
+                            <div class="card-header p-3">
+                                <h5 class="mb-1">State v. John Smith</h5>
+                                <div class="judgment-citation">High Court of Delhi, 2021 DHC 456</div>
+                            </div>
+                            <div class="card-body">
+                                <p>Important decision on the enforceability of non-compete clauses in employment contracts, wherein the court held that...</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="badge bg-success">Employment Law</span>
+                                    <div>
+                                        <button class="btn btn-sm btn-outline-primary me-2">
+                                            <i class="bi bi-file-text"></i> View Full
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-secondary">
+                                            <i class="bi bi-bookmark"></i> Save
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="judgment-card">
+                            <div class="card-header p-3">
+                                <h5 class="mb-1">In re: Tech Innovations Pvt. Ltd.</h5>
+                                <div class="judgment-citation">High Court of Bombay, 2023 BHC 789</div>
+                            </div>
+                            <div class="card-body">
+                                <p>Recent judgment clarifying the legal framework for force majeure clauses in SaaS agreements, particularly in the context of...</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="badge bg-warning text-dark">Contract Law</span>
+                                    <div>
+                                        <button class="btn btn-sm btn-outline-primary me-2">
+                                            <i class="bi bi-file-text"></i> View Full
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-secondary">
+                                            <i class="bi bi-bookmark"></i> Save
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <!-- Default display when no search has been performed -->
+                <div class="judgment-container text-center py-5">
+                    <i class="bi bi-journals" style="font-size: 3rem; color: var(--secondary-color);"></i>
+                    <h3 class="mt-3">Search Court Judgments</h3>
+                    <p class="text-muted">Use the filters on the left to search for relevant court judgments.</p>
+                    <p class="mt-4">
+                        <button class="btn btn-outline-primary me-2">
+                            <i class="bi bi-star"></i> Popular Searches
+                        </button>
+                        <button class="btn btn-outline-secondary">
+                            <i class="bi bi-question-circle"></i> Search Help
+                        </button>
+                    </p>
+                </div>
+                {% endif %}
+
+                {% if error_details %}
+                <div class="alert alert-danger" role="alert">
+                    <h4 class="alert-heading">Error Occurred</h4>
+                    <p>{{ error_details }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Recent Judgments Section -->
+        <div class="row mt-5">
+            <div class="col-12">
+                <h3>Recently Added Judgments</h3>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Case Title</th>
+                                <th>Court</th>
+                                <th>Date</th>
+                                <th>Category</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Global Tech v. Innovative Solutions</td>
+                                <td>Supreme Court</td>
+                                <td>May 12, 2023</td>
+                                <td>Intellectual Property</td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary">View</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>State v. Enterprise Corp</td>
+                                <td>High Court of Delhi</td>
+                                <td>April 28, 2023</td>
+                                <td>Corporate Law</td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary">View</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Johnson & Partners v. Tax Authority</td>
+                                <td>Tax Tribunal</td>
+                                <td>April 15, 2023</td>
+                                <td>Tax Law</td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary">View</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>In re: Merger of ABC Corp</td>
+                                <td>Competition Commission</td>
+                                <td>April 10, 2023</td>
+                                <td>Competition Law</td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary">View</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Smith v. Global Insurance Co.</td>
+                                <td>High Court of Bombay</td>
+                                <td>April 5, 2023</td>
+                                <td>Insurance Law</td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary">View</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer class="bg-dark text-light py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <p>© 2023 Legal AI Assistant. All rights reserved.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <a href="#" class="text-light me-3">Privacy Policy</a>
+                    <a href="#" class="text-light me-3">Terms of Service</a>
+                    <a href="#" class="text-light">Contact Support</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('judgmentSearchForm').addEventListener('submit', function() {
+            document.getElementById('loading').style.display = 'block';
+        });
+        
+        // Set default date range (last 3 years)
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date();
+            const threeYearsAgo = new Date();
+            threeYearsAgo.setFullYear(today.getFullYear() - 3);
+            
+            document.getElementById('date_from').valueAsDate = threeYearsAgo;
+            document.getElementById('date_to').valueAsDate = today;
+        });
+    </script>
+</body>
+</html>

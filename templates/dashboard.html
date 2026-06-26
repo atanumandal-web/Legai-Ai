@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Legal AI Assistant</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #003366;
+            --secondary-color: #336699;
+            --accent-color: #6699cc;
+            --light-color: #f0f4f8;
+            --dark-color: #1a2a3a;
+        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--light-color); }
+        .navbar { background-color: var(--primary-color); }
+        .feature-card { border-radius: 10px; border: none; box-shadow: 0 4px 8px rgba(0,0,0,0.1); transition: transform 0.3s; }
+        .feature-card:hover { transform: translateY(-5px); }
+        .card-header { background-color: var(--primary-color); color: white; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/"><i class="bi bi-scale"></i> Legal AI Assistant</a>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link active" href="/"><i class="bi bi-house"></i> Dashboard</a></li>
+                </ul>
+                <span class="navbar-text ms-4">
+                    Logged in as: <strong>{{ user }}</strong>
+                    <a href="{{ url_for('logout') }}" class="btn btn-outline-danger btn-sm ms-2">Logout</a>
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <main class="col-md-12 px-4 py-5">
+            <h1 class="mb-0">Welcome to Legal AI Assistant</h1>
+            <p class="lead">Select a feature to get started with your legal document tasks.</p>
+
+            <div class="row g-4">
+                <!-- Knowledge Agent -->
+                <div class="col-md-4">
+                    <div class="card feature-card h-100">
+                        <div class="card-header"><i class="bi bi-robot"></i> Knowledge Agent</div>
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">AI Legal Document Agent</h5>
+                            <p class="card-text flex-grow-1">Chat with your documents — search, summarize, get synopsis, analyze clauses, or ask any question. The agent finds relevant docs automatically.</p>
+                            <a href="/knowledge-agent" class="btn btn-primary mt-auto">Get Started</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Document Comparison -->
+                <div class="col-md-4">
+                    <div class="card feature-card h-100">
+                        <div class="card-header"><i class="bi bi-file-diff"></i> Document Comparison</div>
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">Compare Legal Documents</h5>
+                            <p class="card-text flex-grow-1">Analyze differences between two contracts — additions, removals, and modifications highlighted clearly.</p>
+                            <a href="/document-comparison" class="btn btn-primary mt-auto">Get Started</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Clause Validation -->
+                <div class="col-md-4">
+                    <div class="card feature-card h-100">
+                        <div class="card-header"><i class="bi bi-check-circle"></i> Clause Validation</div>
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">Validate Agreement Clauses</h5>
+                            <p class="card-text flex-grow-1">Check if agreements contain required clauses and assess compliance with industry standards.</p>
+                            <a href="/clause-validation" class="btn btn-primary mt-auto">Get Started</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contract Drafting -->
+                <div class="col-md-4">
+                    <div class="card feature-card h-100">
+                        <div class="card-header"><i class="bi bi-file-earmark-text"></i> Contract Drafting</div>
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">Generate Legal Agreements</h5>
+                            <p class="card-text flex-grow-1">Draft content licenses, media rights, NDAs, and barter agreements using AI with reference document style guidance.</p>
+                            <a href="/contract-drafting" class="btn btn-primary mt-auto">Get Started</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Agreement Categories -->
+                <div class="col-md-4">
+                    <div class="card feature-card h-100">
+                        <div class="card-header"><i class="bi bi-collection"></i> Agreement Categories</div>
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">Browse by Agreement Type</h5>
+                            <p class="card-text flex-grow-1">Explore templates and examples by category: Content Licenses, Media Rights, Barter Agreements, and more.</p>
+                            <a href="/agreement-categories" class="btn btn-primary mt-auto">Browse Categories</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="col-md-4">
+                    <div class="card feature-card h-100">
+                        <div class="card-header"><i class="bi bi-activity"></i> Recent Activity</div>
+                        <div class="card-body">
+                            <h5 class="card-title">Your Recent Tasks</h5>
+                            <div class="list-group">
+                                <a href="/knowledge-agent" class="list-group-item list-group-item-action">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1">Knowledge Agent Query</h6>
+                                        <small>Recent</small>
+                                    </div>
+                                </a>
+                                <a href="/document-comparison" class="list-group-item list-group-item-action">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1">Document Comparison</h6>
+                                        <small>Recent</small>
+                                    </div>
+                                </a>
+                                <a href="/contract-drafting" class="list-group-item list-group-item-action">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1">Contract Drafting</h6>
+                                        <small>Recent</small>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <footer class="bg-dark text-light py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6"><p>© 2025 Legal AI Assistant — BCCL. All rights reserved.</p></div>
+                <div class="col-md-6 text-md-end">
+                    <a href="#" class="text-light me-3">Privacy Policy</a>
+                    <a href="#" class="text-light">Contact Support</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+# Environment
+.env
+.venv/
+__pycache__/
+*.pyc
+
+# OS files
+.DS_Store
+~$*
+
+# IDE
+.kiro/
+.vscode/
+
+# Uploads
+uploads/
+
+# Temp files
+*.tmp
+pdf_preprocessor/
+
+# Lambda files (old architecture)
+lambda_function.py
+LegalAi_Lambda.py
+
+# Config with credentials (use .env on server)
+# config.py is tracked but credentials should be env vars in production

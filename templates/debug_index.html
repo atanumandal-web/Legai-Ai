@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Legal AI Search - Debug Mode</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .container {
+            margin-bottom: 20px;
+        }
+        textarea {
+            width: 100%;
+            height: 100px;
+            margin-bottom: 10px;
+        }
+        .response {
+            white-space: pre-wrap;
+            background-color: #f5f5f5;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+        .references {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f0f8ff;
+            border-radius: 5px;
+        }
+        .error {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #fff0f0;
+            border-radius: 5px;
+            color: #800000;
+        }
+        .loading {
+            display: none;
+            margin-top: 10px;
+        }
+        .debug-card {
+            border: 1px solid #ddd;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Legal AI Search - Debug Mode</h1>
+    
+    <div class="container">
+        <form method="POST">
+            <div>
+                <label for="prompt">Enter your question:</label><br>
+                <textarea name="prompt" id="prompt" required></textarea>
+            </div>
+            <div>
+                <label>Request Method:</label><br>
+                <input type="radio" id="direct" name="method" value="direct" checked>
+                <label for="direct">Direct JSON</label><br>
+                <input type="radio" id="nested" name="method" value="nested">
+                <label for="nested">Nested JSON (API Gateway Format)</label><br>
+                <input type="radio" id="plain" name="method" value="plain">
+                <label for="plain">Plain Text</label><br>
+            </div>
+            <button type="submit">Submit</button>
+        </form>
+        <div id="loading" class="loading">Processing...</div>
+    </div>
+
+    {% if response_text %}
+    <div class="container">
+        <h3>Response:</h3>
+        <div class="response">{{ response_text }}</div>
+    </div>
+    {% endif %}
+
+    {% if error_details %}
+    <div class="container">
+        <h3>Error Details:</h3>
+        <div class="error">{{ error_details }}</div>
+    </div>
+    {% endif %}
+
+    {% if references %}
+    <div class="container">
+        <h3>References:</h3>
+        <div class="references">
+            {% for ref in references %}
+            <div style="margin-bottom: 15px;">
+                <strong>Document:</strong> {{ ref.document_id }}<br>
+                <strong>Source:</strong> {{ ref.source_uri }}<br>
+                <strong>Content:</strong><br>
+                <div style="margin-left: 20px;">{{ ref.content[:500] }}...</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <script>
+        document.querySelector('form').addEventListener('submit', function() {
+            document.getElementById('loading').style.display = 'block';
+        });
+    </script>
+</body>
+</html>

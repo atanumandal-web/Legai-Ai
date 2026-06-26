@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Media & License Agreement Drafting - Legal AI Assistant</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #003366;
+            --secondary-color: #336699;
+            --accent-color: #6699cc;
+            --light-color: #f0f4f8;
+            --dark-color: #1a2a3a;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-color);
+        }
+        .navbar {
+            background-color: var(--primary-color);
+        }
+        .draft-container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+        .loading {
+            display: none;
+        }
+        .template-card {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .template-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .template-card.selected {
+            border: 2px solid var(--accent-color);
+            background-color: rgba(102,153,204,0.1);
+        }
+        .contract-preview {
+            font-family: 'Times New Roman', Times, serif;
+            white-space: pre-wrap;
+            line-height: 1.5;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            padding: 20px;
+        }
+        .category-header {
+            background-color: #e9ecef;
+            padding: 5px 10px;
+            font-weight: bold;
+            border-radius: 3px;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-scale"></i> Legal AI Assistant
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/"><i class="bi bi-house"></i> Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/knowledge-search"><i class="bi bi-search"></i> Knowledge Search</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/document-comparison"><i class="bi bi-file-diff"></i> Document Comparison</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/clause-validation"><i class="bi bi-check-circle"></i> Clause Validation</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/contract-drafting"><i class="bi bi-file-earmark-text"></i> Contract Drafting</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <h1><i class="bi bi-file-earmark-text"></i> Media & License Agreement Drafting</h1>
+        <p class="lead">Generate custom media rights, content license, and other agreements based on industry templates and prior examples.</p>
+        
+        <div class="row mt-4">
+            <div class="col-md-8">
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Draft a New Agreement</h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" id="draftingForm">
+                            <div class="mb-3">
+                                <label for="contract_type" class="form-label">Agreement Type:</label>
+                                <select class="form-select" id="contract_type" name="contract_type" required>
+                                    <option value="" selected disabled>Select agreement type</option>
+                                    <option value="Content License Agreement">Content License Agreement</option>
+                                    <option value="Media Rights Agreement">Media Rights Agreement</option>
+                                    <option value="TV License Agreement">TV License Agreement</option>
+                                    <option value="Movie Acquisition Agreement">Movie Acquisition Agreement</option>
+                                    <option value="Barter Agreement">Barter Agreement</option>
+                                    <option value="Digital Content License">Digital Content License</option>
+                                    <option value="Airborne Rights Agreement">Airborne Rights Agreement</option>
+                                </select>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="party_name" class="form-label">Counter-Party Name:</label>
+                                <input type="text" class="form-control" id="party_name" name="party_name" placeholder="Enter counter-party name" required>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="jurisdiction" class="form-label">Jurisdiction:</label>
+                                    <select class="form-select" id="jurisdiction" name="jurisdiction" required>
+                                        <option value="" selected disabled>Select jurisdiction</option>
+                                        <option value="Delhi">Delhi</option>
+                                        <option value="Mumbai">Mumbai</option>
+                                        <option value="Bangalore">Bangalore</option>
+                                        <option value="Chennai">Chennai</option>
+                                        <option value="Kolkata">Kolkata</option>
+                                        <option value="Hyderabad">Hyderabad</option>
+                                        <option value="All India">All India</option>
+                                        <option value="International">International</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="term_length" class="form-label">Term Length:</label>
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" id="term_length" name="term_length" min="1" value="12">
+                                        <select class="form-select" id="term_unit" name="term_unit">
+                                            <option value="months">Months</option>
+                                            <option value="years">Years</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="special_clauses" class="form-label">Special Clauses or Requirements:</label>
+                                <textarea class="form-control" id="special_clauses" name="special_clauses" rows="3" 
+                                    placeholder="Enter any special clauses or requirements (e.g., exclusive digital distribution rights, revenue sharing model, territorial restrictions, etc.)"></textarea>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Based on Previous Agreement (Optional):</label>
+                                <div class="s3-document-selection">
+                                    <input type="hidden" id="reference_agreement" name="reference_agreement">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h6 class="mb-0">Select Reference Document</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <p id="reference_doc_display" class="mb-0">No document selected</p>
+                                        </div>
+                                    </div>
+                                    
+                                    {% if categorized_documents %}
+                                        <div class="s3-document-list p-2 mt-2" style="max-height: 200px; overflow-y: auto; border: 1px solid #dee2e6; border-radius: 5px;">
+                                            {% for category, docs in categorized_documents.items() %}
+                                                <div class="category-header">{{ category }}</div>
+                                                {% for doc in docs %}
+                                                <div class="list-group-item s3-document-item" 
+                                                     data-key="{{ doc.key }}" 
+                                                     data-name="{{ doc.name }}"
+                                                     onclick="selectReferenceDocument(this)">
+                                                    <div class="d-flex w-100 justify-content-between">
+                                                        <h6 class="mb-1">{{ doc.name }}</h6>
+                                                        <small>{{ doc.type|upper }}</small>
+                                                    </div>
+                                                    <small class="text-muted">
+                                                        Size: {{ '{:.1f}'.format(doc.size / 1024) }} KB • 
+                                                        Modified: {{ doc.modified.strftime('%Y-%m-%d %H:%M') }}
+                                                    </small>
+                                                </div>
+                                                {% endfor %}
+                                            {% endfor %}
+                                        </div>
+                                    {% elif s3_documents %}
+                                        <div class="s3-document-list p-2 mt-2" style="max-height: 200px; overflow-y: auto; border: 1px solid #dee2e6; border-radius: 5px;">
+                                            {% for doc in s3_documents %}
+                                            <div class="list-group-item s3-document-item" 
+                                                 data-key="{{ doc.key }}" 
+                                                 data-name="{{ doc.name }}"
+                                                 onclick="selectReferenceDocument(this)">
+                                                <div class="d-flex w-100 justify-content-between">
+                                                    <h6 class="mb-1">{{ doc.name }}</h6>
+                                                    <small>{{ doc.type|upper }}</small>
+                                                </div>
+                                                <small class="text-muted">
+                                                    Size: {{ '{:.1f}'.format(doc.size / 1024) }} KB • 
+                                                    Modified: {{ doc.modified.strftime('%Y-%m-%d %H:%M') }}
+                                                </small>
+                                            </div>
+                                            {% endfor %}
+                                        </div>
+                                    {% else %}
+                                        <div class="alert alert-info mb-0 mt-2">
+                                            <i class="bi bi-info-circle"></i> No documents found in S3 bucket
+                                        </div>
+                                    {% endif %}
+                                    <div class="form-text">The AI will reference formatting and style from this agreement if provided</div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Template Style:</label>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="template-card" onclick="selectTemplate(this, 'conservative')">
+                                            <h6 class="mb-2">Conservative</h6>
+                                            <p class="mb-0 small text-muted">Traditional legal language with formal structure</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="template-card" onclick="selectTemplate(this, 'balanced')">
+                                            <h6 class="mb-2">Balanced</h6>
+                                            <p class="mb-0 small text-muted">Modern legal terms with clear language</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="template-card" onclick="selectTemplate(this, 'plain')">
+                                            <h6 class="mb-2">Plain Language</h6>
+                                            <p class="mb-0 small text-muted">Simplified terms for better readability</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <input type="hidden" id="template_style" name="template_style" value="balanced">
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-magic"></i> Generate Agreement Draft
+                            </button>
+                            
+                            <div id="loading" class="loading mt-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="spinner-border text-primary me-2" role="status"></div>
+                                    <span>Drafting your agreement...</span>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                {% if draft_result %}
+                <div class="draft-container mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="mb-0">Agreement Draft</h4>
+                        <div>
+                            <button class="btn btn-outline-primary btn-sm me-2" onclick="copyToClipboard()">
+                                <i class="bi bi-clipboard"></i> Copy
+                            </button>
+                            <button class="btn btn-outline-secondary btn-sm me-2" onclick="downloadDraft()">
+                                <i class="bi bi-download"></i> Download as TXT
+                            </button>
+                            <button class="btn btn-outline-info btn-sm me-2" onclick="downloadAsDocx()">
+                                <i class="bi bi-file-earmark-word"></i> Download as DOCX
+                            </button>
+                            <button class="btn btn-outline-success btn-sm">
+                                <i class="bi bi-share"></i> Share
+                            </button>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="contract-preview">
+                        {{ draft_result | safe }}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if error_details %}
+                <div class="alert alert-danger" role="alert">
+                    <h4 class="alert-heading">Error Occurred</h4>
+                    <p>{{ error_details }}</p>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="col-md-4">
+                <!-- Agreement Templates -->
+                <div class="card mb-4">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0">Agreement Templates</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div>Content License - Standard</div>
+                                    <small class="text-muted">Digital distribution rights</small>
+                                </div>
+                                <button class="btn btn-sm btn-outline-primary">Use</button>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div>Media Rights - Exclusive</div>
+                                    <small class="text-muted">All India territory</small>
+                                </div>
+                                <button class="btn btn-sm btn-outline-primary">Use</button>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div>Barter Agreement - Standard</div>
+                                    <small class="text-muted">Media exchange</small>
+                                </div>
+                                <button class="btn btn-sm btn-outline-primary">Use</button>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Standard Clauses -->
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">Common Media Agreement Clauses</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="accordion" id="clausesAccordion">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#exclusivityClause">
+                                        Exclusivity
+                                    </button>
+                                </h2>
+                                <div id="exclusivityClause" class="accordion-collapse collapse" data-bs-parent="#clausesAccordion">
+                                    <div class="accordion-body">
+                                        <p class="mb-1">Exclusive rights to content in specified territories.</p>
+                                        <button class="btn btn-sm btn-outline-secondary mt-2" onclick="addSpecialClause('Exclusive rights to distribute the content in the specified territory for the duration of the agreement.')">Add to Agreement</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#digitalRightsClause">
+                                        Digital Rights
+                                    </button>
+                                </h2>
+                                <div id="digitalRightsClause" class="accordion-collapse collapse" data-bs-parent="#clausesAccordion">
+                                    <div class="accordion-body">
+                                        <p class="mb-1">Rights for digital distribution across platforms.</p>
+                                        <button class="btn btn-sm btn-outline-secondary mt-2" onclick="addSpecialClause('Rights to distribute content across all digital platforms including streaming, download, and mobile applications.')">Add to Agreement</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#royaltyClause">
+                                        Royalty Payments
+                                    </button>
+                                </h2>
+                                <div id="royaltyClause" class="accordion-collapse collapse" data-bs-parent="#clausesAccordion">
+                                    <div class="accordion-body">
+                                        <p class="mb-1">Revenue sharing and royalty payment structure.</p>
+                                        <button class="btn btn-sm btn-outline-secondary mt-2" onclick="addSpecialClause('Royalty payment of 15% on all revenue generated from the licensed content, payable quarterly with detailed reporting requirements.')">Add to Agreement</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Drafting Tips -->
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Drafting Tips</h5>
+                    </div>
+                    <div class="card-body">
+                        <p><i class="bi bi-lightbulb"></i> <strong>Define rights clearly</strong> - Specify exactly what media rights are being granted (broadcast, streaming, etc.).</p>
+                        <p><i class="bi bi-lightbulb"></i> <strong>Set territory boundaries</strong> - Clearly define geographic limitations of the license.</p>
+                        <p><i class="bi bi-lightbulb"></i> <strong>Reference examples</strong> - Use existing media agreements as templates for industry-standard terms.</p>
+                        <p><i class="bi bi-lightbulb"></i> <strong>Review carefully</strong> - AI-generated drafts should always be reviewed by legal counsel.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer class="bg-dark text-light py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <p>© 2024 Legal AI Assistant. All rights reserved.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <a href="#" class="text-light me-3">Privacy Policy</a>
+                    <a href="#" class="text-light me-3">Terms of Service</a>
+                    <a href="#" class="text-light">Contact Support</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('draftingForm').addEventListener('submit', function() {
+            document.getElementById('loading').style.display = 'block';
+        });
+        
+        function selectTemplate(element, style) {
+            // Remove selected class from all template cards
+            document.querySelectorAll('.template-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Add selected class to clicked card
+            element.classList.add('selected');
+            
+            // Update hidden input value
+            document.getElementById('template_style').value = style;
+        }
+        
+        function addSpecialClause(clause) {
+            let specialClausesTextarea = document.getElementById('special_clauses');
+            let currentContent = specialClausesTextarea.value;
+            
+            if (currentContent && !currentContent.endsWith('.') && !currentContent.endsWith('\n')) {
+                currentContent += '\n';
+            }
+            
+            specialClausesTextarea.value = currentContent + (currentContent ? '\n' : '') + clause;
+        }
+        
+        function copyToClipboard() {
+            const contractText = document.querySelector('.contract-preview').innerText;
+            navigator.clipboard.writeText(contractText);
+            alert('Agreement draft copied to clipboard');
+        }
+        
+        function downloadDraft() {
+            const contractText = document.querySelector('.contract-preview').innerText;
+            const contractType = document.getElementById('contract_type').value;
+            const partyName = document.getElementById('party_name').value;
+            const blob = new Blob([contractText], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            
+            // Create a filename based on agreement type and party name
+            const filename = contractType.replace(/\s+/g, '_') + '_' + partyName.replace(/\s+/g, '_') + '.txt';
+            a.download = filename;
+            
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+        
+        // S3 document selection for reference agreement
+        let selectedReferenceDoc = null;
+        
+        function selectReferenceDocument(element) {
+            const key = element.getAttribute('data-key');
+            const name = element.getAttribute('data-name');
+            
+            // Remove selected class from all document items
+            document.querySelectorAll('.s3-document-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            
+            if (!selectedReferenceDoc || key !== selectedReferenceDoc.key) {
+                selectedReferenceDoc = { key, name };
+                document.getElementById('reference_agreement').value = key;
+                document.getElementById('reference_doc_display').textContent = name;
+                element.classList.add('selected');
+            } else {
+                selectedReferenceDoc = null;
+                document.getElementById('reference_agreement').value = '';
+                document.getElementById('reference_doc_display').textContent = 'No document selected';
+                element.classList.remove('selected');
+            }
+        }
+        
+        // Initialize with balanced template selected
+        document.addEventListener('DOMContentLoaded', function() {
+            const balancedTemplate = document.querySelectorAll('.template-card')[1];
+            balancedTemplate.classList.add('selected');
+        });
+        
+        function downloadAsDocx() {
+            // Get the contract title from the first heading or use a default
+            let contractTitle = "Agreement";
+            const headings = document.querySelector('.contract-preview').querySelectorAll('h1, .contract-title');
+            if (headings.length > 0) {
+                contractTitle = headings[0].innerText.trim();
+            } else {
+                // Try to get contract type from the form
+                const contractTypeSelect = document.getElementById('contract_type');
+                if (contractTypeSelect && contractTypeSelect.selectedIndex > 0) {
+                    contractTitle = contractTypeSelect.options[contractTypeSelect.selectedIndex].text;
+                }
+            }
+            
+            // Get the HTML content of the contract
+            const contractHtml = document.querySelector('.contract-preview').innerHTML;
+            
+            // Create a form to submit the data
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '/download-docx';
+            form.style.display = 'none';
+            
+            // Add the contract HTML as a hidden field
+            const htmlInput = document.createElement('input');
+            htmlInput.type = 'hidden';
+            htmlInput.name = 'contract_html';
+            htmlInput.value = contractHtml;
+            form.appendChild(htmlInput);
+            
+            // Add the contract title as a hidden field
+            const titleInput = document.createElement('input');
+            titleInput.type = 'hidden';
+            titleInput.name = 'contract_title';
+            titleInput.value = contractTitle;
+            form.appendChild(titleInput);
+            
+            // Add the form to the document and submit it
+            document.body.appendChild(form);
+            form.submit();
+            
+            // Clean up
+            setTimeout(() => {
+                document.body.removeChild(form);
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

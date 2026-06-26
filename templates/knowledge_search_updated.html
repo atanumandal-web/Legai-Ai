@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Media & License Agreement Knowledge Base - Legal AI Assistant</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        /* Same styling as dashboard.html */
+        :root {
+            --primary-color: #003366;
+            --secondary-color: #336699;
+            --accent-color: #6699cc;
+            --light-color: #f0f4f8;
+            --dark-color: #1a2a3a;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-color);
+        }
+        .navbar {
+            background-color: var(--primary-color);
+        }
+        .response-container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+        .reference-card {
+            border-left: 4px solid var(--accent-color);
+        }
+        .loading {
+            display: none;
+        }
+        .search-history-item:hover {
+            background-color: rgba(0,0,0,0.05);
+        }
+        .search-category-btn {
+            margin-bottom: 10px;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            background-color: var(--light-color);
+            color: var(--dark-color);
+            border: 1px solid #ddd;
+            transition: all 0.2s;
+        }
+        .search-category-btn:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        .search-category-btn.active {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-scale"></i> Legal AI Assistant
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/"><i class="bi bi-house"></i> Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/knowledge-search"><i class="bi bi-search"></i> Knowledge Search</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/document-comparison"><i class="bi bi-file-diff"></i> Document Comparison</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/clause-validation"><i class="bi bi-check-circle"></i> Clause Validation</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <h1><i class="bi bi-search"></i> Media & License Agreement Knowledge Base</h1>
+        <p class="lead">Search your media rights, content licenses, and other agreements using natural language queries.</p>
+        
+        <div class="row mt-4">
+            <div class="col-md-8">
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Search Query</h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Agreement Type Categories -->
+                        <div class="mb-3">
+                            <label class="form-label">Filter by Agreement Type:</label>
+                            <div class="d-flex flex-wrap">
+                                <button type="button" class="btn search-category-btn active me-2" data-category="all">All Agreements</button>
+                                <button type="button" class="btn search-category-btn me-2" data-category="content-license">Content License</button>
+                                <button type="button" class="btn search-category-btn me-2" data-category="media-rights">Media Rights</button>
+                                <button type="button" class="btn search-category-btn me-2" data-category="tv-license">TV License</button>
+                                <button type="button" class="btn search-category-btn me-2" data-category="barter">Barter</button>
+                            </div>
+                        </div>
+                        
+                        <form method="POST" id="searchForm">
+                            <input type="hidden" id="agreementTypeFilter" name="agreementTypeFilter" value="all">
+                            <div class="mb-3">
+                                <label for="prompt" class="form-label">Enter your search query:</label>
+                                <textarea class="form-control" id="prompt" name="prompt" rows="3" required 
+                                    placeholder="e.g., Find all content license agreements with digital distribution rights, or Show me media rights agreements with exclusivity clauses"></textarea>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-search"></i> Search
+                                </button>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="includeReferences" checked>
+                                    <label class="form-check-label" for="includeReferences">Include Source References</label>
+                                </div>
+                            </div>
+                            <div id="loading" class="loading mt-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="spinner-border text-primary me-2" role="status"></div>
+                                    <span>Searching through media agreements knowledge base...</span>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                {% if response_text %}
+                <div class="response-container mb-4">
+                    <h4>Search Results</h4>
+                    <hr>
+                    <div class="response-text">
+                        {{ response_text | safe }}
+                    </div>
+                    <div class="mt-3">
+                        <button class="btn btn-sm btn-outline-primary" onclick="copyToClipboard()">
+                            <i class="bi bi-clipboard"></i> Copy
+                        </button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="downloadResults()">
+                            <i class="bi bi-download"></i> Download
+                        </button>
+                        <button class="btn btn-sm btn-outline-success">
+                            <i class="bi bi-share"></i> Share
+                        </button>
+                    </div>
+                </div>
+                
+                {% if references %}
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">Source Documents ({{ references|length }})</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="accordion" id="referencesAccordion">
+                            {% for ref in references %}
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" 
+                                            data-bs-target="#ref{{ loop.index }}">
+                                        <strong>{{ ref.document_id }}</strong>
+                                    </button>
+                                </h2>
+                                <div id="ref{{ loop.index }}" class="accordion-collapse collapse" data-bs-parent="#referencesAccordion">
+                                    <div class="accordion-body">
+                                        <p><strong>Source:</strong> {{ ref.source_uri }}</p>
+                                        <div class="reference-card p-3 mt-2 mb-2">
+                                            {{ ref.content[:1000] }}{% if ref.content|length > 1000 %}...{% endif %}
+                                        </div>
+                                        <button class="btn btn-sm btn-outline-primary">View Full Document</button>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                {% endif %}
+
+                {% if error_details %}
+                <div class="alert alert-danger" role="alert">
+                    <h4 class="alert-heading">Error Occurred</h4>
+                    <p>{{ error_details }}</p>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="col-md-4">
+                <!-- Search History -->
+                <div class="card mb-4">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0">Recent Searches</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item search-history-item">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <p class="mb-1 text-truncate">Find content licenses with digital rights</p>
+                                    <small>2h ago</small>
+                                </div>
+                            </li>
+                            <li class="list-group-item search-history-item">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <p class="mb-1 text-truncate">Media rights agreements with exclusivity clauses</p>
+                                    <small>Yesterday</small>
+                                </div>
+                            </li>
+                            <li class="list-group-item search-history-item">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <p class="mb-1 text-truncate">Barter agreement payment terms</p>
+                                    <small>2d ago</small>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Common Queries -->
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Common Queries</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group">
+                            <a href="#" class="list-group-item list-group-item-action" onclick="setSearchQuery('Show me all content license agreements with digital distribution rights')">
+                                Digital distribution rights in content licenses
+                            </a>
+                            <a href="#" class="list-group-item list-group-item-action" onclick="setSearchQuery('Find media rights agreements with exclusivity clauses')">
+                                Exclusivity clauses in media rights agreements
+                            </a>
+                            <a href="#" class="list-group-item list-group-item-action" onclick="setSearchQuery('Compare royalty payment terms across different license agreements')">
+                                Royalty payment terms comparison
+                            </a>
+                            <a href="#" class="list-group-item list-group-item-action" onclick="setSearchQuery('What are standard termination clauses in TV license agreements')">
+                                Standard termination clauses
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Search Tips -->
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Search Tips</h5>
+                    </div>
+                    <div class="card-body">
+                        <p><i class="bi bi-lightbulb"></i> <strong>Be specific</strong> - Include media types, rights categories, or license terms.</p>
+                        <p><i class="bi bi-lightbulb"></i> <strong>Use industry terminology</strong> - The AI understands media rights and licensing terms.</p>
+                        <p><i class="bi bi-lightbulb"></i> <strong>Search by clause</strong> - Try searching for specific clauses like "exclusivity" or "royalty payments".</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer class="bg-dark text-light py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <p>© 2024 Legal AI Assistant. All rights reserved.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <a href="#" class="text-light me-3">Privacy Policy</a>
+                    <a href="#" class="text-light me-3">Terms of Service</a>
+                    <a href="#" class="text-light">Contact Support</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('searchForm').addEventListener('submit', function() {
+            document.getElementById('loading').style.display = 'block';
+        });
+        
+        function copyToClipboard() {
+            const responseText = document.querySelector('.response-text').innerText;
+            navigator.clipboard.writeText(responseText);
+            alert('Content copied to clipboard');
+        }
+        
+        function downloadResults() {
+            const responseText = document.querySelector('.response-text').innerText;
+            const blob = new Blob([responseText], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'knowledge_search_results.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+        
+        // Handle category button clicks
+        document.querySelectorAll('.search-category-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                // Remove active class from all buttons
+                document.querySelectorAll('.search-category-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                
+                // Add active class to clicked button
+                this.classList.add('active');
+                
+                // Update hidden input with selected category
+                document.getElementById('agreementTypeFilter').value = this.getAttribute('data-category');
+            });
+        });
+        
+        // Set search query from common queries
+        function setSearchQuery(query) {
+            document.getElementById('prompt').value = query;
+            document.getElementById('prompt').focus();
+        }
+    </script>
+</body>
+</html>

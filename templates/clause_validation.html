@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Clause Validation - Legal AI Assistant</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #003366;
+            --secondary-color: #336699;
+            --accent-color: #6699cc;
+            --light-color: #f0f4f8;
+            --dark-color: #1a2a3a;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-color);
+        }
+        .navbar {
+            background-color: var(--primary-color);
+        }
+        .validation-container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+        .loading {
+            display: none;
+        }
+        .clause-present {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .clause-missing {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .clause-modified {
+            color: #fd7e14;
+            font-weight: bold;
+        }
+        .common-clause-badge {
+            background-color: var(--light-color);
+            color: var(--dark-color);
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            padding: 5px 10px;
+            margin: 5px;
+            display: inline-block;
+            cursor: pointer;
+        }
+        .common-clause-badge:hover {
+            background-color: #e9ecef;
+        }
+        .template-selector {
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-scale"></i> Legal AI Assistant
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/"><i class="bi bi-house"></i> Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/knowledge-search"><i class="bi bi-search"></i> Knowledge Search</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/document-comparison"><i class="bi bi-file-diff"></i> Document Comparison</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/clause-validation"><i class="bi bi-check-circle"></i> Clause Validation</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <h1><i class="bi bi-check-circle"></i> Media Agreement Clause Validation</h1>
+        <p class="lead">Verify if media and license agreements contain required clauses and flag any deviations from industry standards.</p>
+        
+        <div class="row mt-4">
+            <div class="col-md-8">
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Validate Document Clauses</h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" enctype="multipart/form-data" id="validationForm">
+                            <div class="mb-3">
+                                <label for="document" class="form-label">Upload Document:</label>
+                                <input type="file" class="form-control" id="document" name="document" required accept=".pdf,.doc,.docx,.txt">
+                                <div class="form-text">Upload legal document to validate (PDF, DOC, DOCX, TXT)</div>
+                            </div>
+                            
+                            <div class="template-selector mb-3">
+                                <label class="form-label">Choose Document Template:</label>
+                                <select class="form-select" id="templateSelect">
+                                    <option value="custom">Custom Validation</option>
+                                    <option value="content_license">Content License Agreement</option>
+                                    <option value="media_rights">Media Rights Agreement</option>
+                                    <option value="barter">Barter Agreement</option>
+                                    <option value="tv_license">TV License Agreement</option>
+                                    <option value="movie_acquisition">Movie Acquisition Agreement</option>
+                                </select>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="clauses" class="form-label">Clauses to Validate:</label>
+                                <textarea class="form-control" id="clauses" name="clauses" rows="3" placeholder="Enter clauses separated by commas (e.g., non-compete clause, arbitration clause, confidentiality clause)" required></textarea>
+                                <div class="form-text">Specify the clauses you want to validate in this document</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Common Clauses:</label>
+                                <div class="common-clauses">
+                                    <span class="common-clause-badge" onclick="addClause('Rights granted clause')">Rights Granted</span>
+                                    <span class="common-clause-badge" onclick="addClause('Territory clause')">Territory</span>
+                                    <span class="common-clause-badge" onclick="addClause('Term clause')">Term</span>
+                                    <span class="common-clause-badge" onclick="addClause('Exclusivity clause')">Exclusivity</span>
+                                    <span class="common-clause-badge" onclick="addClause('Payment terms clause')">Payment Terms</span>
+                                    <span class="common-clause-badge" onclick="addClause('Content delivery clause')">Content Delivery</span>
+                                    <span class="common-clause-badge" onclick="addClause('Distribution rights clause')">Distribution Rights</span>
+                                    <span class="common-clause-badge" onclick="addClause('Intellectual property clause')">IP Rights</span>
+                                    <span class="common-clause-badge" onclick="addClause('Termination clause')">Termination</span>
+                                    <span class="common-clause-badge" onclick="addClause('Confidentiality clause')">Confidentiality</span>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" value="" id="checkMissing" checked>
+                                    <label class="form-check-label" for="checkMissing">
+                                        Flag missing clauses
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" value="" id="checkDeviation" checked>
+                                    <label class="form-check-label" for="checkDeviation">
+                                        Identify clause deviations from standard language
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" value="" id="checkSuggestions" checked>
+                                    <label class="form-check-label" for="checkSuggestions">
+                                        Show suggested improvements
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> Validate Clauses
+                            </button>
+                            
+                            <div id="loading" class="loading mt-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="spinner-border text-primary me-2" role="status"></div>
+                                    <span>Validating document clauses...</span>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                {% if validation_result %}
+                <div class="validation-container mb-4">
+                    <h4>Validation Results</h4>
+                    <hr>
+                    <div class="validation-text">
+                        {{ validation_result | safe }}
+                    </div>
+                    <div class="mt-3">
+                        <button class="btn btn-sm btn-outline-primary" onclick="copyToClipboard()">
+                            <i class="bi bi-clipboard"></i> Copy Results
+                        </button>
+                        <button class="btn btn-sm btn-outline-secondary">
+                            <i class="bi bi-download"></i> Download Report
+                        </button>
+                        <button class="btn btn-sm btn-outline-success">
+                            <i class="bi bi-share"></i> Share Results
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">Clause Summary</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Clause</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Confidentiality</td>
+                                    <td><span class="clause-present">Present ✓</span></td>
+                                    <td><button class="btn btn-sm btn-outline-secondary">View</button></td>
+                                </tr>
+                                <tr>
+                                    <td>Non-compete</td>
+                                    <td><span class="clause-present">Present ✓</span></td>
+                                    <td><button class="btn btn-sm btn-outline-secondary">View</button></td>
+                                </tr>
+                                <tr>
+                                    <td>Force Majeure</td>
+                                    <td><span class="clause-missing">Missing ✗</span></td>
+                                    <td><button class="btn btn-sm btn-outline-primary">Add</button></td>
+                                </tr>
+                                <tr>
+                                    <td>Termination</td>
+                                    <td><span class="clause-modified">Modified !</span></td>
+                                    <td><button class="btn btn-sm btn-outline-warning">Review</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if error_details %}
+                <div class="alert alert-danger" role="alert">
+                    <h4 class="alert-heading">Error Occurred</h4>
+                    <p>{{ error_details }}</p>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="col-md-4">
+                <!-- Validation Legend -->
+                <div class="card mb-4">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0">Validation Legend</h5>
+                    </div>
+                    <div class="card-body">
+                        <p><span class="clause-present">Present ✓</span> - Clause exists in document and matches standard language</p>
+                        <p><span class="clause-missing">Missing ✗</span> - Clause is not found in the document</p>
+                        <p><span class="clause-modified">Modified !</span> - Clause exists but deviates from standard language</p>
+                    </div>
+                </div>
+                
+                <!-- Standard Clause Templates -->
+                <div class="card mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Standard Clause Templates</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="accordion" id="clauseTemplatesAccordion">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#confidentialityTemplate">
+                                        Confidentiality Clause
+                                    </button>
+                                </h2>
+                                <div id="confidentialityTemplate" class="accordion-collapse collapse" data-bs-parent="#clauseTemplatesAccordion">
+                                    <div class="accordion-body">
+                                        <small class="text-muted">Standard template:</small>
+                                        <p class="mb-0 mt-1">Each party shall maintain the confidentiality of all confidential information of the other party and shall not disclose or use such confidential information without prior written consent.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#nonCompeteTemplate">
+                                        Non-Compete Clause
+                                    </button>
+                                </h2>
+                                <div id="nonCompeteTemplate" class="accordion-collapse collapse" data-bs-parent="#clauseTemplatesAccordion">
+                                    <div class="accordion-body">
+                                        <small class="text-muted">Standard template:</small>
+                                        <p class="mb-0 mt-1">For a period of [TIME] following the termination of this Agreement, [PARTY] shall not engage in any business activity that directly competes with [OTHER PARTY].</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#terminationTemplate">
+                                        Termination Clause
+                                    </button>
+                                </h2>
+                                <div id="terminationTemplate" class="accordion-collapse collapse" data-bs-parent="#clauseTemplatesAccordion">
+                                    <div class="accordion-body">
+                                        <small class="text-muted">Standard template:</small>
+                                        <p class="mb-0 mt-1">This Agreement may be terminated by either party upon [TIME] written notice to the other party. Upon termination, all rights and obligations of the parties shall cease except [EXCEPTIONS].</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Validation Tips -->
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">Validation Tips</h5>
+                    </div>
+                    <div class="card-body">
+                        <p><i class="bi bi-lightbulb"></i> <strong>Use templates</strong> - Select a document template to automatically include recommended clauses.</p>
+                        <p><i class="bi bi-lightbulb"></i> <strong>Be specific</strong> - Include the exact clause names you need to validate.</p>
+                        <p><i class="bi bi-lightbulb"></i> <strong>Review results</strong> - Always manually review any flagged clauses before making changes.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer class="bg-dark text-light py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <p>© 2023 Legal AI Assistant. All rights reserved.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <a href="#" class="text-light me-3">Privacy Policy</a>
+                    <a href="#" class="text-light me-3">Terms of Service</a>
+                    <a href="#" class="text-light">Contact Support</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('validationForm').addEventListener('submit', function() {
+            document.getElementById('loading').style.display = 'block';
+        });
+        
+        // Add selected clause to the textarea
+        function addClause(clauseName) {
+            let clausesTextarea = document.getElementById('clauses');
+            let currentContent = clausesTextarea.value;
+            
+            if (currentContent && !currentContent.endsWith(',') && !currentContent.endsWith(', ')) {
+                currentContent += ', ';
+            }
+            
+            clausesTextarea.value = currentContent + clauseName;
+        }
+        
+        // Handle template selection
+        document.getElementById('templateSelect').addEventListener('change', function() {
+            let selectedTemplate = this.value;
+            let clausesTextarea = document.getElementById('clauses');
+            
+            switch(selectedTemplate) {
+                case 'content_license':
+                    clausesTextarea.value = 'Rights granted clause, Territory clause, Term clause, Exclusivity clause, Payment terms clause, Content delivery clause, Intellectual property clause, Termination clause';
+                    break;
+                case 'media_rights':
+                    clausesTextarea.value = 'Rights granted clause, Territory clause, Term clause, Exclusivity clause, Distribution rights clause, Payment terms clause, Intellectual property clause, Termination clause';
+                    break;
+                case 'barter':
+                    clausesTextarea.value = 'Services description clause, Consideration clause, Term clause, Termination clause, Representations and warranties clause, Confidentiality clause';
+                    break;
+                case 'tv_license':
+                    clausesTextarea.value = 'Program rights clause, Territory clause, Term clause, License fee clause, Delivery requirements clause, Broadcast rights clause, Intellectual property clause';
+                    break;
+                case 'movie_acquisition':
+                    clausesTextarea.value = 'Acquisition rights clause, Territory clause, Term clause, Payment terms clause, Delivery requirements clause, Exhibition rights clause, Marketing rights clause';
+                    break;
+                case 'custom':
+                    clausesTextarea.value = '';
+                    break;
+            }
+        });
+        
+        function copyToClipboard() {
+            const validationText = document.querySelector('.validation-text').innerText;
+            navigator.clipboard.writeText(validationText);
+            alert('Validation results copied to clipboard');
+        }
+    </script>
+</body>
+</html>

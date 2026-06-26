@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Document Comparison - Legal AI Assistant</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #003366;
+            --secondary-color: #336699;
+            --accent-color: #6699cc;
+            --light-color: #f0f4f8;
+            --dark-color: #1a2a3a;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-color);
+        }
+        .navbar {
+            background-color: var(--primary-color);
+        }
+        .comparison-container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+        .loading {
+            display: none;
+        }
+        .diff-added {
+            background-color: #d4edda;
+            text-decoration: none;
+            padding: 2px 0;
+            border-radius: 3px;
+        }
+        .diff-removed {
+            background-color: #f8d7da;
+            text-decoration: none;
+            padding: 2px 0;
+            border-radius: 3px;
+        }
+        .diff-changed {
+            background-color: #fff3cd;
+            padding: 2px 0;
+            border-radius: 3px;
+        }
+        .comparison-section {
+            margin-bottom: 25px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .comparison-section h4 {
+            background-color: #f8f9fa;
+            padding: 12px 15px;
+            margin: 0;
+            border-bottom: 1px solid #dee2e6;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        .comparison-section h5 {
+            background-color: #f8f9fa;
+            padding: 10px 15px;
+            margin: 15px 0 10px 0;
+            border-bottom: 1px solid #dee2e6;
+            border-top: 1px solid #dee2e6;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        .section-content {
+            padding: 15px;
+        }
+        .major-differences-section h4 {
+            background-color: #003366;
+            color: white;
+        }
+        .detailed-section h4 {
+            background-color: #e9ecef;
+        }
+        .difference-list {
+            padding-left: 20px;
+        }
+        .difference-list li {
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #dee2e6;
+        }
+        .difference-list li:last-child {
+            border-bottom: none;
+        }
+        .full-comparison {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+        .comparison-table-container {
+            margin: 15px 0;
+            overflow-x: auto;
+        }
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 1px solid #dee2e6;
+        }
+        .comparison-table th {
+            background-color: #003366;
+            color: white;
+            padding: 10px;
+            text-align: left;
+            border: 1px solid #dee2e6;
+        }
+        .comparison-table td {
+            padding: 10px;
+            border: 1px solid #dee2e6;
+            vertical-align: top;
+        }
+        .comparison-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        .comparison-text {
+            line-height: 1.6;
+        }
+        .s3-document-list {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+        }
+        .s3-document-item {
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .s3-document-item:hover {
+            background-color: #f8f9fa;
+        }
+        .s3-document-item.selected {
+            background-color: #e9ecef;
+            border-left: 4px solid var(--accent-color);
+        }
+        .file-info {
+            font-size: 0.875rem;
+            color: #6c757d;
+        }
+        .supported-formats {
+            font-size: 0.875rem;
+            color: #0d6efd;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-scale"></i> Legal AI Assistant
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/"><i class="bi bi-house"></i> Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/document-comparison"><i class="bi bi-file-diff"></i> Document Comparison</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <h1><i class="bi bi-file-diff"></i> Media & License Agreement Comparison</h1>
+        <p class="lead">Compare similar media rights and license agreements to identify differences in clauses, terms, and structure.</p>
+        
+        <div class="row mt-4">
+            <div class="col-md-8">
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Select Documents to Compare</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="nav nav-tabs" id="documentSourceTab" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="local-tab" data-bs-toggle="tab" data-bs-target="#local" type="button" role="tab">
+                                    Upload from Computer
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="s3-tab" data-bs-toggle="tab" data-bs-target="#s3" type="button" role="tab">
+                                    Select from S3 Bucket
+                                </button>
+                            </li>
+                        </ul>
+                        
+                        <div class="tab-content mt-3" id="documentSourceTabContent">
+                            <!-- Local Upload Option -->
+                            <div class="tab-pane fade show active" id="local" role="tabpanel">
+                                <form method="POST" enctype="multipart/form-data" id="localComparisonForm">
+                                    <input type="hidden" name="source_type" value="local">
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label for="document1" class="form-label">Document 1:</label>
+                                            <input type="file" class="form-control" id="document1" name="document1" accept=".pdf,.docx,.txt">
+                                            <div class="supported-formats">
+                                                <i class="bi bi-info-circle"></i> Supported formats: PDF, DOCX, TXT
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="document2" class="form-label">Document 2:</label>
+                                            <input type="file" class="form-control" id="document2" name="document2" accept=".pdf,.docx,.txt">
+                                            <div class="supported-formats">
+                                                <i class="bi bi-info-circle"></i> Supported formats: PDF, DOCX, TXT
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Comparison Focus:</label>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" value="1" name="focusStructure" id="focusStructure" checked>
+                                            <label class="form-check-label" for="focusStructure">
+                                                Document Structure
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" value="1" name="focusClauses" id="focusClauses" checked>
+                                            <label class="form-check-label" for="focusClauses">
+                                                Legal Clauses
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" value="1" name="focusLanguage" id="focusLanguage" checked>
+                                            <label class="form-check-label" for="focusLanguage">
+                                                Language & Terminology
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-file-diff"></i> Compare Documents
+                                    </button>
+                                    
+                                    <div id="loading-local" class="loading mt-3">
+                                        <div class="d-flex align-items-center">
+                                            <div class="spinner-border text-primary me-2" role="status"></div>
+                                            <span>Analyzing documents for differences...</span>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                            
+                            <!-- S3 Selection Option -->
+                            <div class="tab-pane fade" id="s3" role="tabpanel">
+                                <form method="POST" id="s3ComparisonForm">
+                                    <input type="hidden" name="source_type" value="s3">
+                                    <input type="hidden" name="s3_doc1" id="s3_doc1_input">
+                                    <input type="hidden" name="s3_doc2" id="s3_doc2_input">
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Available Documents in S3:</label>
+                                        <div class="s3-document-list p-2">
+                                            {% if s3_documents %}
+                                                {% for doc in s3_documents %}
+                                                <div class="list-group-item s3-document-item" 
+                                                     data-key="{{ doc.key }}" 
+                                                     data-name="{{ doc.name }}"
+                                                     onclick="selectS3Document(this)">
+                                                    <div class="d-flex w-100 justify-content-between">
+                                                        <h6 class="mb-1">{{ doc.name }}</h6>
+                                                        <small>{{ doc.type|upper }}</small>
+                                                    </div>
+                                                    <small class="text-muted">
+                                                        Size: {{ '{:.1f}'.format(doc.size / 1024) }} KB • 
+                                                        Modified: {{ doc.modified.strftime('%Y-%m-%d %H:%M') }}
+                                                    </small>
+                                                </div>
+                                                {% endfor %}
+                                            {% else %}
+                                                <div class="alert alert-info mb-0">
+                                                    <i class="bi bi-info-circle"></i> No documents found in S3 bucket
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <div class="card">
+                                                <div class="card-header">
+                                                    <h6 class="mb-0">Document 1</h6>
+                                                </div>
+                                                <div class="card-body">
+                                                    <p id="s3_doc1_display" class="mb-0">No document selected</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="card">
+                                                <div class="card-header">
+                                                    <h6 class="mb-0">Document 2</h6>
+                                                </div>
+                                                <div class="card-body">
+                                                    <p id="s3_doc2_display" class="mb-0">No document selected</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Comparison Focus:</label>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" value="1" name="focusStructure" id="s3FocusStructure" checked>
+                                            <label class="form-check-label" for="s3FocusStructure">
+                                                Document Structure
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" value="1" name="focusClauses" id="s3FocusClauses" checked>
+                                            <label class="form-check-label" for="s3FocusClauses">
+                                                Legal Clauses
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" value="1" name="focusLanguage" id="s3FocusLanguage" checked>
+                                            <label class="form-check-label" for="s3FocusLanguage">
+                                                Language & Terminology
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <button type="submit" class="btn btn-primary" id="s3CompareButton" disabled>
+                                        <i class="bi bi-file-diff"></i> Compare S3 Documents
+                                    </button>
+                                    
+                                    <div id="loading-s3" class="loading mt-3">
+                                        <div class="d-flex align-items-center">
+                                            <div class="spinner-border text-primary me-2" role="status"></div>
+                                            <span>Retrieving and comparing documents from S3...</span>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                {% if comparison_result %}
+                <div class="comparison-container mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="mb-0">Comparison Results</h4>
+                        <div>
+                            <button class="btn btn-sm btn-outline-primary" onclick="copyToClipboard()">
+                                <i class="bi bi-clipboard"></i> Copy
+                            </button>
+                            <button class="btn btn-sm btn-outline-secondary" onclick="downloadResults()">
+                                <i class="bi bi-download"></i> Download
+                            </button>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="comparison-text">
+                        {{ comparison_result | safe }}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if error_details %}
+                <div class="alert alert-danger" role="alert">
+                    <h4 class="alert-heading"><i class="bi bi-exclamation-triangle"></i> Error Occurred</h4>
+                    <p>{{ error_details }}</p>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="col-md-4">
+                <!-- Document Info -->
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">Selected Documents</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="doc1Info">
+                            <h6>Document 1</h6>
+                            <p class="mb-0" id="doc1Name">{% if doc1_name %}{{ doc1_name }}{% else %}No document selected{% endif %}</p>
+                            <p class="text-muted" id="doc1Size"></p>
+                        </div>
+                        <hr>
+                        <div id="doc2Info">
+                            <h6>Document 2</h6>
+                            <p class="mb-0" id="doc2Name">{% if doc2_name %}{{ doc2_name }}{% else %}No document selected{% endif %}</p>
+                            <p class="text-muted" id="doc2Size"></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Comparison Legend -->
+                <div class="card mb-4">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0">Comparison Legend</h5>
+                    </div>
+                    <div class="card-body">
+                        <p><span class="diff-added">Green highlighted text</span> - Added content in the newer document</p>
+                        <p><span class="diff-removed">Red highlighted text</span> - Removed content from the original document</p>
+                        <p><span class="diff-changed">Yellow highlighted text</span> - Modified content</p>
+                    </div>
+                </div>
+                
+                <!-- Comparison Tips -->
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Comparison Tips</h5>
+                    </div>
+                    <div class="card-body">
+                        <p><i class="bi bi-lightbulb"></i> <strong>Compare Similar Agreements</strong> - Compare agreements of the same type (e.g., two content licenses) for best results.</p>
+                        <p><i class="bi bi-lightbulb"></i> <strong>Focus on Key Clauses</strong> - Select specific focus areas like rights granted, territory, or payment terms.</p>
+                        <p><i class="bi bi-lightbulb"></i> <strong>Supported Formats</strong> - Use PDF, DOCX, or TXT files under 10MB for optimal performance.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer class="bg-dark text-light py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <p>© 2024 Legal AI Assistant. All rights reserved.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <a href="#" class="text-light me-3">Privacy Policy</a>
+                    <a href="#" class="text-light me-3">Terms of Service</a>
+                    <a href="#" class="text-light">Contact Support</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Local file handling
+        document.getElementById('localComparisonForm').addEventListener('submit', function(e) {
+            const doc1 = document.getElementById('document1').files[0];
+            const doc2 = document.getElementById('document2').files[0];
+            
+            if (!doc1 || !doc2) {
+                e.preventDefault();
+                alert('Please select both documents for comparison');
+                return false;
+            }
+            
+            // Check file size (10MB limit)
+            const maxSize = 10 * 1024 * 1024; // 10MB in bytes
+            if (doc1.size > maxSize || doc2.size > maxSize) {
+                e.preventDefault();
+                alert('File size should not exceed 10MB');
+                return false;
+            }
+            
+            document.getElementById('loading-local').style.display = 'block';
+        });
+        
+        // File input change handlers
+        document.getElementById('document1').addEventListener('change', function(e) {
+            if (this.files[0]) {
+                document.getElementById('doc1Name').textContent = this.files[0].name;
+                document.getElementById('doc1Size').textContent = formatBytes(this.files[0].size);
+            }
+        });
+        
+        document.getElementById('document2').addEventListener('change', function(e) {
+            if (this.files[0]) {
+                document.getElementById('doc2Name').textContent = this.files[0].name;
+                document.getElementById('doc2Size').textContent = formatBytes(this.files[0].size);
+            }
+        });
+        
+        // S3 document selection
+        let selectedDoc1 = null;
+        let selectedDoc2 = null;
+        
+        function selectS3Document(element) {
+            const key = element.getAttribute('data-key');
+            const name = element.getAttribute('data-name');
+            
+            if (!selectedDoc1) {
+                selectedDoc1 = { key, name };
+                document.getElementById('s3_doc1_input').value = key;
+                document.getElementById('s3_doc1_display').textContent = name;
+                element.classList.add('selected');
+            } 
+            else if (!selectedDoc2 && key !== selectedDoc1.key) {
+                selectedDoc2 = { key, name };
+                document.getElementById('s3_doc2_input').value = key;
+                document.getElementById('s3_doc2_display').textContent = name;
+                element.classList.add('selected');
+                document.getElementById('s3CompareButton').disabled = false;
+            }
+            else if (key === selectedDoc1.key) {
+                selectedDoc1 = null;
+                document.getElementById('s3_doc1_input').value = '';
+                document.getElementById('s3_doc1_display').textContent = 'No document selected';
+                element.classList.remove('selected');
+                document.getElementById('s3CompareButton').disabled = true;
+            }
+            else if (key === selectedDoc2.key) {
+                selectedDoc2 = null;
+                document.getElementById('s3_doc2_input').value = '';
+                document.getElementById('s3_doc2_display').textContent = 'No document selected';
+                element.classList.remove('selected');
+                document.getElementById('s3CompareButton').disabled = true;
+            }
+        }
+        
+        // S3 form submission
+        document.getElementById('s3ComparisonForm').addEventListener('submit', function(e) {
+            if (!document.getElementById('s3_doc1_input').value || !document.getElementById('s3_doc2_input').value) {
+                e.preventDefault();
+                alert('Please select both documents from S3 for comparison');
+                return false;
+            }
+            document.getElementById('loading-s3').style.display = 'block';
+        });
+        
+        // Utility functions
+        function formatBytes(bytes, decimals = 2) {
+            if (bytes === 0) return '0 Bytes';
+            
+            const k = 1024;
+            const dm = decimals < 0 ? 0 : decimals;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+        }
+        
+        function copyToClipboard() {
+            const comparisonText = document.querySelector('.comparison-text').innerText;
+            navigator.clipboard.writeText(comparisonText);
+            alert('Comparison results copied to clipboard');
+        }
+        
+        function downloadResults() {
+            const comparisonText = document.querySelector('.comparison-text').innerText;
+            const blob = new Blob([comparisonText], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'document_comparison_results.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+        
+        // Format numbered points and sections for better readability
+        document.addEventListener('DOMContentLoaded', function() {
+            const comparisonText = document.querySelector('.comparison-text');
+            if (comparisonText) {
+                // Format numbered points with line breaks
+                const formatNumberedPoints = (element) => {
+                    if (element) {
+                        const html = element.innerHTML;
+                        if (/\d+\.\s+/.test(html)) {
+                            const formattedHtml = html.replace(/(\d+\.\s+[^0-9.]+)(?=\d+\.)/g, '$1<br><br>');
+                            element.innerHTML = formattedHtml;
+                        }
+                    }
+                };
+                
+                // Apply to paragraphs
+                const paragraphs = comparisonText.querySelectorAll('p, li');
+                paragraphs.forEach(formatNumberedPoints);
+                
+                // Apply to the full comparison section
+                const fullComparison = comparisonText.querySelector('.full-comparison');
+                if (fullComparison) {
+                    formatNumberedPoints(fullComparison);
+                }
+                
+                // Add collapsible sections for better organization
+                const sections = comparisonText.querySelectorAll('.comparison-section');
+                sections.forEach(section => {
+                    // Add toggle functionality to section headers
+                    const header = section.querySelector('h4');
+                    const content = section.querySelector('.section-content');
+                    
+                    if (header && content) {
+                        header.style.cursor = 'pointer';
+                        header.innerHTML += ' <span class="toggle-icon">▼</span>';
+                        
+                        header.addEventListener('click', function() {
+                            if (content.style.display === 'none') {
+                                content.style.display = 'block';
+                                this.querySelector('.toggle-icon').textContent = '▼';
+                            } else {
+                                content.style.display = 'none';
+                                this.querySelector('.toggle-icon').textContent = '►';
+                            }
+                        });
+                    }
+                    
+                    // Make h5 headers collapsible too
+                    const subheaders = section.querySelectorAll('h5');
+                    subheaders.forEach(subheader => {
+                        // Find the content that follows this subheader
+                        let nextElement = subheader.nextElementSibling;
+                        if (nextElement) {
+                            subheader.style.cursor = 'pointer';
+                            subheader.innerHTML += ' <span class="toggle-icon">▼</span>';
+                            
+                            subheader.addEventListener('click', function() {
+                                if (nextElement.style.display === 'none') {
+                                    nextElement.style.display = 'block';
+                                    this.querySelector('.toggle-icon').textContent = '▼';
+                                } else {
+                                    nextElement.style.display = 'none';
+                                    this.querySelector('.toggle-icon').textContent = '►';
+                                }
+                            });
+                        }
+                    });
+                });
+                
+                // Initially hide the full comparison details to reduce clutter
+                const fullComparisonElement = comparisonText.querySelector('.full-comparison');
+                if (fullComparisonElement && fullComparisonElement.previousElementSibling) {
+                    fullComparisonElement.style.display = 'none';
+                    if (fullComparisonElement.previousElementSibling.querySelector('.toggle-icon')) {
+                        fullComparisonElement.previousElementSibling.querySelector('.toggle-icon').textContent = '►';
+                    }
+                }
+                
+                // Enhance the comparison table
+                const comparisonTable = comparisonText.querySelector('.comparison-table');
+                if (comparisonTable) {
+                    // Add zebra striping
+                    const rows = comparisonTable.querySelectorAll('tbody tr');
+                    rows.forEach((row, index) => {
+                        if (index % 2 === 1) {
+                            row.style.backgroundColor = '#f8f9fa';
+                        }
+                    });
+                    
+                    // Highlight empty cells
+                    const cells = comparisonTable.querySelectorAll('td');
+                    cells.forEach(cell => {
+                        if (cell.textContent.trim() === 'Not included' || 
+                            cell.textContent.trim() === 'Not mentioned') {
+                            cell.style.color = '#721c24';
+                            cell.style.backgroundColor = '#f8d7da';
+                        } else if (cell.textContent.trim() === 'Included' || 
+                                  cell.textContent.trim() !== '') {
+                            cell.style.color = '#155724';
+                            cell.style.backgroundColor = '#d4edda';
+                        }
+                    });
+                }
+            }
+        });
+    </script>
+</body>
+</html>
